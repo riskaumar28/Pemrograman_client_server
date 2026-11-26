@@ -1,0 +1,4 @@
+/config/telegram.local.php
+/.env
+/.env.*
+!/.env.example
