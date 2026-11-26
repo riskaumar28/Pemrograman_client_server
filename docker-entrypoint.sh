@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 
+if [ "$#" -gt 0 ]; then
+    exec "$@"
+fi
+
 port="${PORT:-8080}"
 
 case "$port" in

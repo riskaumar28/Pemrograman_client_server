@@ -4,6 +4,7 @@ define("STUDYMATE_ACCESS", true);
 
 require_once __DIR__ . "/../config/telegram.php";
 require_once __DIR__ . "/../config/database.php";
+require_once __DIR__ . "/api.php";
 
 // Periksa keamanan webhook
 $secret = $_SERVER["HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN"] ?? "";
@@ -35,27 +36,7 @@ if (!$chatId) {
 
 // Fungsi mengirim balasan
 function kirimPesan($chatId, $pesan) {
-    $url = "https://api.telegram.org/bot"
-         . TELEGRAM_BOT_TOKEN
-         . "/sendMessage";
-
-    $data = [
-        "chat_id" => $chatId,
-        "text" => $pesan
-    ];
-
-    $ch = curl_init($url);
-
-    curl_setopt_array($ch, [
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => $data,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_TIMEOUT => 20
-    ]);
-
-    curl_exec($ch);
-    curl_close($ch);
+    return telegramKirimPesan($chatId, $pesan);
 }
 
 // Proses perintah /start
@@ -157,8 +138,9 @@ if (preg_match('/^\/start(?:@\w+)?(?:\s+([a-f0-9]{32}))?$/i', $text, $matches)) 
                     $chatId,
                     "Yeay! 🎉 Akun Telegram kamu berhasil terhubung "
                     . "dengan StudyMate.\n\n"
-                    . "Sekarang kamu bisa menerima pengingat akademik "
-                    . "melalui Telegram."
+                    . "Kamu akan menerima pengingat jadwal kuliah "
+                    . "sehari sebelumnya dan pengingat tenggat tugas "
+                    . "24 jam sebelum deadline."
                 );
 
             } catch (Throwable $e) {
@@ -178,7 +160,9 @@ if (preg_match('/^\/start(?:@\w+)?(?:\s+([a-f0-9]{32}))?$/i', $text, $matches)) 
         $chatId,
         "Perintah StudyMate:\n"
         . "/start - Menghubungkan akun\n"
-        . "/help - Melihat bantuan"
+        . "/help - Melihat bantuan\n\n"
+        . "Setelah akun terhubung, pengingat jadwal dikirim sehari "
+        . "sebelum kuliah dan pengingat tugas 24 jam sebelum tenggat."
     );
 
 } else {
