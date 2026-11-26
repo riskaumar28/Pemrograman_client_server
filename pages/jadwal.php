@@ -61,7 +61,7 @@ function aman($teks) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jadwal Kuliah - StudyMate</title>
-    <link rel="stylesheet" href="/STUDYMATE_NEW/assets/css/dashboard.css?v=4">
+    <link rel="stylesheet" href="../assets/css/dashboard.css?v=5">
 </head>
 <body>
 
@@ -81,19 +81,19 @@ function aman($teks) {
         <p class="menu-label">MENU UTAMA</p>
 
         <nav class="sidebar-menu">
-            <a href="/STUDYMATE_NEW/dashboard.php" class="menu-item">
+            <a href="../dashboard.php" class="menu-item">
                 <span>⌂</span> Dashboard
             </a>
 
-            <a href="/STUDYMATE_NEW/pages/jadwal.php" class="menu-item active">
+            <a href="jadwal.php" class="menu-item active">
                 <span>▦</span> Jadwal Kuliah
             </a>
 
-            <a href="/STUDYMATE_NEW/pages/tugas.php" class="menu-item">
+            <a href="tugas.php" class="menu-item">
                 <span>✓</span> Daftar Tugas
             </a>
 
-            <a href="/STUDYMATE_NEW/dashboard.php#kalender" class="menu-item">
+            <a href="../dashboard.php#kalender" class="menu-item">
                 <span>▣</span> Kalender Akademik
             </a>
 
@@ -115,7 +115,7 @@ function aman($teks) {
         </nav>
 
         <div class="sidebar-bottom">
-            <a href="/STUDYMATE_NEW/logout.php" class="logout-link">
+            <a href="../logout.php" class="logout-link">
                 ↪ Keluar
             </a>
         </div>

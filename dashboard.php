@@ -146,7 +146,7 @@ function aman($teks) {
 
     <title>Dashboard - StudyMate</title>
 
-    <link rel="stylesheet" href="/STUDYMATE_NEW/assets/css/dashboard.css?v=4">
+    <link rel="stylesheet" href="assets/css/dashboard.css?v=4">
 </head>
 <body class="dashboard-home">
 
@@ -173,12 +173,12 @@ function aman($teks) {
                 Dashboard
             </a>
 
-            <a href="/STUDYMATE_NEW/pages/jadwal.php" class="menu-item">
+            <a href="pages/jadwal.php" class="menu-item">
                 <span>▦</span>
                 Jadwal Kuliah
             </a>
 
-            <a href="/STUDYMATE_NEW/pages/tugas.php" class="menu-item">
+            <a href="pages/tugas.php" class="menu-item">
                 <span>✓</span>
                 Daftar Tugas
             </a>
@@ -210,7 +210,7 @@ function aman($teks) {
         </nav>
 
         <div class="sidebar-bottom">
-            <a href="/STUDYMATE_NEW/logout.php" class="logout-link">
+            <a href="logout.php" class="logout-link">
                 ↪ Keluar
             </a>
         </div>
@@ -396,7 +396,7 @@ function aman($teks) {
                         <h2>Agenda Hari Ini</h2>
                     </div>
 
-                    <a href="/STUDYMATE_NEW/pages/jadwal.php">Lihat semua</a>
+                    <a href="pages/jadwal.php">Lihat semua</a>
                 </div>
 
                 <?php if (empty($jadwalHariIni) && empty($tugasHariIni)): ?>
@@ -468,7 +468,7 @@ function aman($teks) {
                         <h2>Tugas Mendatang</h2>
                     </div>
 
-                    <a href="/STUDYMATE_NEW/pages/tugas.php">Lihat semua</a>
+                    <a href="pages/tugas.php">Lihat semua</a>
                 </div>
 
                 <?php if (empty($tugasMendatang)): ?>
@@ -512,13 +512,13 @@ function aman($teks) {
                 <span class="section-kicker">QUICK ACCESS</span>
                 <h2>Mulai aktivitasmu</h2>
 
-                <a href="/STUDYMATE_NEW/pages/jadwal.php" class="shortcut-link">
+                <a href="pages/jadwal.php" class="shortcut-link">
                     <span>📚</span>
                     Tambah Jadwal Kuliah
                     <b>↗</b>
                 </a>
 
-                <a href="/STUDYMATE_NEW/pages/tugas.php" class="shortcut-link">
+                <a href="pages/tugas.php" class="shortcut-link">
                     <span>📝</span>
                     Tambah Tugas
                     <b>↗</b>
