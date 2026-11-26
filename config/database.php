@@ -1,4 +1,3 @@
-
 <?php
 
 $mysqlEnvironment = [
@@ -46,7 +45,7 @@ if ($hasMysqlEnvironment) {
 }
 
 mysqli_report(MYSQLI_REPORT_OFF);
-$koneksi = mysqli_connect(
+$koneksi = @mysqli_connect(
     $host,
     $user,
     $password,

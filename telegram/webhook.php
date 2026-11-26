@@ -1,4 +1,3 @@
-
 <?php
 
 define("STUDYMATE_ACCESS", true);
