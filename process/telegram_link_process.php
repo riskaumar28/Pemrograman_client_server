@@ -8,45 +8,97 @@ if (!isset($_SESSION["user_id"])) {
 
 require_once __DIR__ . "/../config/database.php";
 
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../telegram/index.php");
+    exit;
+}
+
+$csrfToken = $_POST["csrf_token"] ?? "";
+
+if (!is_string($csrfToken)
+    || !isset($_SESSION["csrf_token"])
+    || !hash_equals($_SESSION["csrf_token"], $csrfToken)) {
+    http_response_code(403);
+    exit("Sesi tidak valid. Muat ulang halaman Telegram.");
+}
+
 $user_id = (int) $_SESSION["user_id"];
 
-// Hapus kode lama milik pengguna
-$stmt = mysqli_prepare(
-    $koneksi,
-    "DELETE FROM telegram_link_codes WHERE user_id = ?"
-);
-mysqli_stmt_bind_param($stmt, "i", $user_id);
-mysqli_stmt_execute($stmt);
-mysqli_stmt_close($stmt);
+define("STUDYMATE_ACCESS", true);
+
+try {
+    require_once __DIR__ . "/../config/telegram.php";
+} catch (RuntimeException $e) {
+    header("Location: ../telegram/index.php?status=config");
+    exit;
+}
+
+if (TELEGRAM_BOT_TOKEN === ""
+    || strpos(TELEGRAM_BOT_TOKEN, "REPLACE_WITH_") === 0
+    || TELEGRAM_WEBHOOK_SECRET === ""
+    || strpos(TELEGRAM_WEBHOOK_SECRET, "REPLACE_WITH_") === 0
+    || TELEGRAM_BOT_USERNAME === ""
+    || strpos(TELEGRAM_BOT_USERNAME, "REPLACE_WITH_") === 0) {
+    header("Location: ../telegram/index.php?status=config");
+    exit;
+}
 
 // Buat kode acak
 $code = bin2hex(random_bytes(16));
 $code_hash = password_hash($code, PASSWORD_DEFAULT);
 
-// Kode berlaku selama 10 menit
-$expires_at = date("Y-m-d H:i:s", time() + 600);
+if (!mysqli_begin_transaction($koneksi)) {
+    error_log("StudyMate Telegram link-code transaction could not start.");
+    http_response_code(500);
+    die("Gagal membuat kode penghubung Telegram. Silakan coba kembali.");
+}
 
-// Simpan kode ke database
-$stmt = mysqli_prepare(
+$delete = mysqli_prepare(
+    $koneksi,
+    "DELETE FROM telegram_link_codes WHERE user_id = ?"
+);
+$insert = mysqli_prepare(
     $koneksi,
     "INSERT INTO telegram_link_codes
-    (user_id, code_hash, expires_at)
-    VALUES (?, ?, ?)"
+     (user_id, code_hash, expires_at)
+     VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE))"
 );
 
-mysqli_stmt_bind_param(
-    $stmt,
-    "iss",
-    $user_id,
-    $code_hash,
-    $expires_at
-);
+if (!$delete || !$insert) {
+    if ($delete) {
+        mysqli_stmt_close($delete);
+    }
+    if ($insert) {
+        mysqli_stmt_close($insert);
+    }
+    mysqli_rollback($koneksi);
+    error_log("StudyMate Telegram link-code query preparation failed: " . mysqli_error($koneksi));
+    http_response_code(500);
+    die("Gagal membuat kode penghubung Telegram. Silakan coba kembali.");
+}
 
-if (mysqli_stmt_execute($stmt)) {
+mysqli_stmt_bind_param($delete, "i", $user_id);
+$deleted = mysqli_stmt_execute($delete);
+$deleteError = mysqli_stmt_error($delete);
+mysqli_stmt_close($delete);
+
+mysqli_stmt_bind_param($insert, "is", $user_id, $code_hash);
+$inserted = $deleted && mysqli_stmt_execute($insert);
+$insertError = mysqli_stmt_error($insert);
+mysqli_stmt_close($insert);
+
+if ($inserted && mysqli_commit($koneksi)) {
     $_SESSION["telegram_link_code"] = $code;
+    $_SESSION["telegram_link_expires_at"] = time() + 600;
     header("Location: ../telegram/index.php");
     exit;
 }
 
-die("Gagal membuat kode penghubung Telegram.");
+mysqli_rollback($koneksi);
+error_log(
+    "StudyMate Telegram link-code creation failed: "
+    . ($deleted ? $insertError : $deleteError)
+);
+http_response_code(500);
+die("Gagal membuat kode penghubung Telegram. Silakan coba kembali.");
 ?>

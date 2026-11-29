@@ -28,7 +28,7 @@ if (
 ) {
     fwrite(
         STDERR,
-        "Set APP_BASE_URL to the public HTTPS URL of the Railway web service." . PHP_EOL
+        "Set APP_BASE_URL to the public HTTPS URL of the StudyMate web service." . PHP_EOL
     );
     exit(1);
 }

@@ -1,0 +1,236 @@
+.telegram-setup {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 28px 16px;
+    background:
+        radial-gradient(circle at 90% 8%, #E5EBD9 0, transparent 25%),
+        var(--cream);
+}
+
+.telegram-back {
+    position: fixed;
+    top: 22px;
+    left: 24px;
+    color: var(--forest);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.telegram-card {
+    width: min(100%, 560px);
+    padding: 34px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.telegram-heading-icon {
+    display: grid;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 20px;
+    place-items: center;
+    border-radius: 17px;
+    background: var(--sage-light);
+    color: var(--forest);
+    font-size: 27px;
+}
+
+.telegram-eyebrow {
+    margin-bottom: 8px;
+    color: var(--sage);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.telegram-card h1 {
+    margin-bottom: 10px;
+    color: var(--forest);
+    font-family: Georgia, serif;
+    font-size: 29px;
+}
+
+.telegram-lead {
+    margin-bottom: 22px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.telegram-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 14px;
+    margin: 18px 0;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: #F7F7EF;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.telegram-status strong,
+.telegram-status span {
+    display: block;
+}
+
+.telegram-status strong {
+    color: var(--forest);
+}
+
+.telegram-status span {
+    color: var(--muted);
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: var(--sage);
+}
+
+.connected .status-dot {
+    background: #3D9A61;
+}
+
+.pending .status-dot {
+    background: #D99A5B;
+}
+
+.warning {
+    display: block;
+    border-color: #E5C889;
+    background: #FFF8E8;
+    color: #745B26;
+}
+
+.warning strong {
+    margin-bottom: 4px;
+    color: #745B26;
+}
+
+.warning span {
+    color: #745B26;
+}
+
+.telegram-steps {
+    display: grid;
+    gap: 12px;
+    padding-left: 22px;
+    margin: 20px 0;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.telegram-steps li::marker {
+    color: var(--sage);
+    font-weight: 800;
+}
+
+.telegram-primary,
+.telegram-secondary {
+    display: flex;
+    width: 100%;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.telegram-primary {
+    background: var(--forest);
+    color: #fff;
+}
+
+.telegram-primary:hover {
+    background: var(--forest-dark);
+}
+
+.telegram-secondary {
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--forest);
+}
+
+.telegram-text-button {
+    display: block;
+    padding: 10px 0 0;
+    margin: 0 auto;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.telegram-hint {
+    margin: 12px 0 4px;
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+.telegram-requirement {
+    padding-top: 18px;
+    margin-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+.telegram-requirement strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--text);
+    font-size: 12px;
+}
+
+.telegram-requirement a {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--forest);
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .telegram-back {
+        position: static;
+        justify-self: start;
+        margin-bottom: 16px;
+    }
+
+    .telegram-setup {
+        align-content: center;
+        justify-items: stretch;
+        padding: 18px;
+    }
+
+    .telegram-card {
+        padding: 24px 20px;
+    }
+
+    .telegram-card h1 {
+        font-size: 25px;
+    }
+}

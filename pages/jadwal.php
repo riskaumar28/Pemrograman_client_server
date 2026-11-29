@@ -96,19 +96,16 @@ function aman($teks) {
                 <span>▣</span> Kalender Akademik
             </a>
 
-            <a href="#" class="menu-item">
-                <span>◷</span> Jadwal Ujian
-            </a>
         </nav>
 
         <p class="menu-label">LAINNYA</p>
 
         <nav class="sidebar-menu">
-            <a href="#" class="menu-item">
+            <!-- <a href="../ai/index.php" class="menu-item">
                 <span>✧</span> AI Chatbot
-            </a>
+            </a> -->
 
-            <a href="#" class="menu-item">
+            <a href="../telegram/index.php" class="menu-item">
                 <span>♧</span> Telegram
             </a>
         </nav>

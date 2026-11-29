@@ -114,8 +114,57 @@ foreach ($tugas as $item) {
 
 $tugasMendatang = array_slice($tugasMendatang, 0, 4);
 
-// Data kalender bulan ini
-$tanggalPertama = new DateTimeImmutable("$tahunIni-$bulanIni-01");
+// Bulan kalender dapat dibuka melalui parameter ?bulan=YYYY-MM.
+$bulanDiminta = $_GET["bulan"] ?? "";
+$calendarMonth = $today->modify("first day of this month");
+
+if (is_string($bulanDiminta)
+    && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $bulanDiminta)) {
+    $bulanParsed = DateTimeImmutable::createFromFormat(
+        "!Y-m",
+        $bulanDiminta,
+        $today->getTimezone()
+    );
+
+    if ($bulanParsed && $bulanParsed->format("Y-m") === $bulanDiminta) {
+        $calendarMonth = $bulanParsed;
+    }
+}
+
+$calendarMonthKey = $calendarMonth->format("Y-m");
+$calendarYear = (int) $calendarMonth->format("Y");
+$calendarMonthNumber = (int) $calendarMonth->format("n");
+$calendarMonthName = $namaBulan[$calendarMonthNumber];
+$calendarFirstDay = $calendarMonth->modify("first day of this month");
+$calendarPreviousMonth = $calendarMonth->modify("-1 month");
+$calendarNextMonth = $calendarMonth->modify("+1 month");
+$calendarSelectedParam = $_GET["tanggal"] ?? "";
+$calendarSelectedDate = $calendarMonthKey === $today->format("Y-m")
+    ? $today
+    : $calendarFirstDay;
+
+if (is_string($calendarSelectedParam)
+    && preg_match('/^\d{4}-\d{2}-\d{2}$/', $calendarSelectedParam)) {
+    $selectedDate = DateTimeImmutable::createFromFormat(
+        "!Y-m-d",
+        $calendarSelectedParam,
+        $today->getTimezone()
+    );
+
+    if ($selectedDate
+        && $selectedDate->format("Y-m-d") === $calendarSelectedParam
+        && $selectedDate->format("Y-m") === $calendarMonthKey) {
+        $calendarSelectedDate = $selectedDate;
+    }
+}
+
+$calendarSelectedKey = $calendarSelectedDate->format("Y-m-d");
+$calendarSelectedWeekday = (int) $calendarSelectedDate->format("N");
+$calendarSchedules = $jadwalPerHari[$calendarSelectedWeekday] ?? [];
+$calendarTasks = $tugasPerTanggal[$calendarSelectedKey] ?? [];
+
+// Data kalender bulan yang dipilih.
+$tanggalPertama = $calendarFirstDay;
 $jumlahHari = (int) $tanggalPertama->format("t");
 $offsetKalender = (int) $tanggalPertama->format("N") - 1;
 
@@ -146,7 +195,7 @@ function aman($teks) {
 
     <title>Dashboard - StudyMate</title>
 
-    <link rel="stylesheet" href="assets/css/dashboard.css?v=4">
+    <link rel="stylesheet" href="assets/css/dashboard.css?v=6">
 </head>
 <body class="dashboard-home">
 
@@ -183,14 +232,9 @@ function aman($teks) {
                 Daftar Tugas
             </a>
 
-            <a href="#kalender" class="menu-item">
+            <a href="#kalender" class="menu-item" aria-label="Buka Kalender Akademik">
                 <span>▣</span>
                 Kalender Akademik
-            </a>
-
-            <a href="#" class="menu-item">
-                <span>◷</span>
-                Jadwal Ujian
             </a>
 
         </nav>
@@ -198,12 +242,12 @@ function aman($teks) {
         <p class="menu-label">LAINNYA</p>
 
         <nav class="sidebar-menu">
-            <a href="#" class="menu-item">
+            <!-- <a href="ai/index.php" class="menu-item">
                 <span>✧</span>
                 AI Chatbot
-            </a>
+            </a> -->
 
-            <a href="#" class="menu-item">
+            <a href="telegram/index.php" class="menu-item">
                 <span>♧</span>
                 Telegram
             </a>
@@ -307,24 +351,43 @@ function aman($teks) {
         <section class="workspace-grid">
 
             <!-- KALENDER -->
-            <div class="panel calendar-panel" id="kalender">
+            <div class="panel calendar-panel" id="kalender"
+                 aria-labelledby="calendar-title" tabindex="-1">
 
                 <div class="panel-heading">
                     <div>
                         <span class="section-kicker">PLAN YOUR DAYS</span>
-                        <h2>Kalender Akademik</h2>
+                        <h2 id="calendar-title">Kalender Akademik</h2>
                     </div>
 
-                    <span class="month-label">
-                        <?= aman($namaBulanIni) ?> <?= $tahunIni ?>
-                    </span>
+                    <nav class="calendar-month-nav" aria-label="Navigasi bulan kalender">
+                        <a class="calendar-month-button"
+                           href="?bulan=<?= aman($calendarPreviousMonth->format("Y-m")) ?>#kalender"
+                           aria-label="Lihat bulan <?= aman($namaBulan[(int) $calendarPreviousMonth->format("n")]) ?> <?= $calendarPreviousMonth->format("Y") ?>">
+                            <span aria-hidden="true">‹</span>
+                        </a>
+                        <span class="month-label" aria-live="polite">
+                            <?= aman($calendarMonthName) ?> <?= $calendarYear ?>
+                        </span>
+                        <a class="calendar-month-button"
+                           href="?bulan=<?= aman($calendarNextMonth->format("Y-m")) ?>#kalender"
+                           aria-label="Lihat bulan <?= aman($namaBulan[(int) $calendarNextMonth->format("n")]) ?> <?= $calendarNextMonth->format("Y") ?>">
+                            <span aria-hidden="true">›</span>
+                        </a>
+                    </nav>
                 </div>
 
-                <div class="calendar-grid">
+                <div class="calendar-grid"
+                     aria-label="Kalender akademik bulan <?= aman($calendarMonthName) ?> <?= $calendarYear ?>">
 
-                    <?php foreach (["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"] as $hari): ?>
+                    <?php foreach ([
+                        ["Sen", "Senin"], ["Sel", "Selasa"], ["Rab", "Rabu"],
+                        ["Kam", "Kamis"], ["Jum", "Jumat"], ["Sab", "Sabtu"],
+                        ["Min", "Minggu"]
+                    ] as [$singkatanHari, $namaHariLengkap]): ?>
                         <div class="calendar-weekday">
-                            <?= $hari ?>
+                            <span class="weekday-short"><?= $singkatanHari ?></span>
+                            <span class="weekday-long"><?= $namaHariLengkap ?></span>
                         </div>
                     <?php endforeach; ?>
 
@@ -335,43 +398,60 @@ function aman($teks) {
                         $tanggalValid = $nomorTanggal >= 1 && $nomorTanggal <= $jumlahHari;
 
                         if ($tanggalValid) {
-                            $tanggalObjek = new DateTimeImmutable(
-                                "$tahunIni-$bulanIni-$nomorTanggal"
+                            $tanggalObjek = $tanggalPertama->modify(
+                                "+" . ($nomorTanggal - 1) . " days"
                             );
 
                             $tanggalKey = $tanggalObjek->format("Y-m-d");
                             $hariKe = (int) $tanggalObjek->format("N");
 
                             $adaJadwal = !empty($jadwalPerHari[$hariKe]);
-                            $adaTugas = !empty($tugasPerTanggal[$tanggalKey]);
+                            $jumlahTugas = count($tugasPerTanggal[$tanggalKey] ?? []);
+                            $adaTugas = $jumlahTugas > 0;
 
                             $tanggalHariIni = $tanggalKey === $todayDate;
+                            $tanggalDipilih = $tanggalKey === $calendarSelectedKey;
+                            $namaHariTanggal = $namaHari[$hariKe];
+                            $labelTanggal = $namaHariTanggal . " "
+                                . $tanggalObjek->format("j") . " "
+                                . $calendarMonthName . " " . $calendarYear;
+                            $detailAgenda = [];
+
+                            if ($adaJadwal) {
+                                $detailAgenda[] = "ada jadwal kuliah";
+                            }
+
+                            if ($adaTugas) {
+                                $detailAgenda[] = $jumlahTugas . " deadline tugas";
+                            }
+
+                            if (!$detailAgenda) {
+                                $detailAgenda[] = "tidak ada agenda tersimpan";
+                            }
                         }
                         ?>
 
                         <?php if ($tanggalValid): ?>
 
-                            <div class="calendar-day <?= $tanggalHariIni ? "today" : "" ?>">
-
-                                <span class="day-number">
-                                    <?= $nomorTanggal ?>
-                                </span>
-
-                                <div class="calendar-dots">
+                            <a class="calendar-day <?= $tanggalHariIni ? "today" : "" ?> <?= $tanggalDipilih ? "selected" : "" ?>"
+                               href="?bulan=<?= aman($calendarMonthKey) ?>&amp;tanggal=<?= aman($tanggalKey) ?>#kalender"
+                               aria-label="<?= aman($labelTanggal . ", " . implode(" dan ", $detailAgenda) . ($tanggalDipilih ? ", dipilih" : "")) ?>"
+                               <?= $tanggalHariIni ? 'aria-current="date"' : "" ?>
+                               title="<?= aman($labelTanggal . ": " . implode(", ", $detailAgenda)) ?>">
+                                <span class="day-number"><?= $nomorTanggal ?></span>
+                                <span class="calendar-dots" aria-hidden="true">
                                     <?php if ($adaJadwal): ?>
                                         <span class="calendar-dot schedule-dot"></span>
                                     <?php endif; ?>
-
                                     <?php if ($adaTugas): ?>
                                         <span class="calendar-dot task-dot"></span>
                                     <?php endif; ?>
-                                </div>
-
-                            </div>
+                                </span>
+                            </a>
 
                         <?php else: ?>
 
-                            <div class="calendar-day empty"></div>
+                            <div class="calendar-day empty" aria-hidden="true"></div>
 
                         <?php endif; ?>
 
@@ -380,9 +460,60 @@ function aman($teks) {
                 </div>
 
                 <div class="calendar-legend">
-                    <span><i class="schedule-dot"></i> Jadwal kuliah</span>
-                    <span><i class="task-dot"></i> Deadline tugas</span>
+                    <span><i class="schedule-dot" aria-hidden="true"></i> Jadwal kuliah</span>
+                    <span><i class="task-dot" aria-hidden="true"></i> Deadline tugas</span>
                 </div>
+
+                <section class="calendar-agenda" aria-live="polite"
+                         aria-labelledby="calendar-agenda-title">
+                    <div class="calendar-agenda-heading">
+                        <h3 id="calendar-agenda-title">
+                            Agenda <?= aman($namaHari[$calendarSelectedWeekday]) ?>,
+                            <?= $calendarSelectedDate->format("j") ?>
+                            <?= aman($calendarMonthName) ?>
+                        </h3>
+                        <?php if ($calendarSelectedKey !== $todayDate): ?>
+                            <a href="?bulan=<?= aman($today->format("Y-m")) ?>&amp;tanggal=<?= aman($todayDate) ?>#kalender">
+                                Kembali ke hari ini
+                            </a>
+                        <?php endif; ?>
+                    </div>
+
+                    <?php if (!$calendarSchedules && !$calendarTasks): ?>
+                        <p class="calendar-agenda-empty">Belum ada jadwal atau tenggat pada tanggal ini.</p>
+                    <?php else: ?>
+                        <ul class="calendar-agenda-list">
+                            <?php foreach ($calendarSchedules as $item): ?>
+                                <li class="calendar-agenda-item">
+                                    <span class="agenda-event-mark schedule-event-mark" aria-hidden="true"></span>
+                                    <div>
+                                        <strong><?= aman($item["course_name"]) ?></strong>
+                                        <small>
+                                            <?= aman(substr($item["start_time"], 0, 5)) ?>
+                                            – <?= aman(substr($item["end_time"], 0, 5)) ?>
+                                            <?php if (!empty($item["room"])): ?>
+                                                · <?= aman($item["room"]) ?>
+                                            <?php endif; ?>
+                                        </small>
+                                    </div>
+                                </li>
+                            <?php endforeach; ?>
+
+                            <?php foreach ($calendarTasks as $item): ?>
+                                <li class="calendar-agenda-item">
+                                    <span class="agenda-event-mark task-event-mark" aria-hidden="true"></span>
+                                    <div>
+                                        <strong><?= aman($item["title"]) ?></strong>
+                                        <small>
+                                            Tenggat <?= aman(date("H.i", strtotime($item["deadline"]))) ?>
+                                            · <?= aman($item["course_name"]) ?>
+                                        </small>
+                                    </div>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                </section>
 
             </div>
 

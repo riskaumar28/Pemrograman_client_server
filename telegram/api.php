@@ -1,26 +1,23 @@
 <?php
 
-function telegramKirimPesan($chatId, $pesan) {
+function telegramApiRequest($method, array $parameters = [], $timeout = 20)
+{
     if (!function_exists("curl_init")) {
-        error_log("Telegram message failed: PHP cURL extension is unavailable.");
-        return false;
+        throw new RuntimeException("Ekstensi PHP cURL diperlukan untuk Telegram.");
     }
 
     $url = "https://api.telegram.org/bot"
          . TELEGRAM_BOT_TOKEN
-         . "/sendMessage";
+         . "/" . $method;
 
     $ch = curl_init($url);
 
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => http_build_query([
-            "chat_id" => (string) $chatId,
-            "text" => $pesan
-        ]),
+        CURLOPT_POSTFIELDS => http_build_query($parameters),
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_TIMEOUT => 20
+        CURLOPT_TIMEOUT => $timeout
     ]);
 
     $response = curl_exec($ch);
@@ -29,25 +26,46 @@ function telegramKirimPesan($chatId, $pesan) {
     curl_close($ch);
 
     if ($response === false) {
-        error_log(
-            "Telegram message transport failed: "
-            . ($curlError !== "" ? $curlError : "Unknown cURL error.")
+        throw new RuntimeException(
+            "Koneksi ke Telegram gagal: "
+            . ($curlError !== "" ? $curlError : "kesalahan jaringan tidak diketahui")
         );
-        return false;
     }
 
     $result = json_decode($response, true);
 
-    if ($statusCode < 200 || $statusCode >= 300 || !($result["ok"] ?? false)) {
+    if ($statusCode < 200 || $statusCode >= 300
+        || !is_array($result) || !($result["ok"] ?? false)) {
         $description = is_array($result)
-            ? ($result["description"] ?? "Telegram API returned an unsuccessful response.")
-            : "Telegram API returned an invalid response.";
+            ? ($result["description"] ?? "Telegram API menolak permintaan.")
+            : "Telegram API mengirim respons yang tidak valid.";
 
-        error_log("Telegram message rejected: " . $description);
-        return false;
+        throw new RuntimeException(
+            "Permintaan Telegram " . $method . " gagal (HTTP "
+            . $statusCode . "): " . $description
+        );
     }
 
-    return true;
+    return $result["result"] ?? null;
+}
+
+function telegramKirimPesan($chatId, $pesan)
+{
+    try {
+        telegramApiRequest(
+            "sendMessage",
+            [
+                "chat_id" => (string) $chatId,
+                "text" => $pesan
+            ],
+            20
+        );
+
+        return true;
+    } catch (RuntimeException $e) {
+        error_log("Telegram message failed: " . $e->getMessage());
+        return false;
+    }
 }
 
 ?>

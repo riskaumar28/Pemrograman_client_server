@@ -1,4 +1,5 @@
 /config/telegram.local.php
+/config/ai.local.php
 /.env
 /.env.*
 !/.env.example

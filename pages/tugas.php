@@ -7,8 +7,26 @@ if (!isset($_SESSION["user_id"])) {
 }
 
 require_once "../config/database.php";
+require_once __DIR__ . "/../config/task_reminders.php";
 
 $user_id = (int) $_SESSION["user_id"];
+$_SESSION["csrf_token"] = $_SESSION["csrf_token"] ?? bin2hex(random_bytes(32));
+$csrfToken = $_SESSION["csrf_token"];
+$reminderSettings = taskReminderPengaturanAmbil($koneksi, $user_id);
+$reminderIntervalMinutes = (int) $reminderSettings["interval_minutes"];
+
+if ($reminderIntervalMinutes % 1440 === 0) {
+    $reminderIntervalValue = (int) ($reminderIntervalMinutes / 1440);
+    $reminderIntervalUnit = "days";
+} elseif ($reminderIntervalMinutes % 60 === 0) {
+    $reminderIntervalValue = (int) ($reminderIntervalMinutes / 60);
+    $reminderIntervalUnit = "hours";
+} else {
+    $reminderIntervalValue = $reminderIntervalMinutes;
+    $reminderIntervalUnit = "minutes";
+}
+
+$reminderStatus = $_GET["reminder_status"] ?? "";
 
 // Mengambil daftar mata kuliah milik pengguna
 $stmt = mysqli_prepare(
@@ -39,7 +57,9 @@ $tugas = mysqli_stmt_get_result($stmt_tugas);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Tugas - StudyMate</title>
-    <link rel="stylesheet" href="../assets/css/dashboard.css?v=5">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="../assets/css/dashboard.css?v=7">
 </head>
 <body class="tasks-page">
 
@@ -71,19 +91,15 @@ $tugas = mysqli_stmt_get_result($stmt_tugas);
                 <span>▣</span>
                 Kalender Akademik
             </a>
-            <a href="#" class="menu-item">
-                <span>◷</span>
-                Jadwal Ujian
-            </a>
         </nav>
 
         <p class="menu-label">LAINNYA</p>
         <nav class="sidebar-menu">
-            <a href="#" class="menu-item">
+            <!-- <a href="../ai/index.php" class="menu-item">
                 <span>✧</span>
                 AI Chatbot
-            </a>
-            <a href="#" class="menu-item">
+            </a> -->
+            <a href="../telegram/index.php" class="menu-item">
                 <span>♧</span>
                 Telegram
             </a>
@@ -103,6 +119,85 @@ $tugas = mysqli_stmt_get_result($stmt_tugas);
             </div>
             <a class="task-back-link" href="../dashboard.php">← Kembali ke Dashboard</a>
         </header>
+
+        <section class="panel task-form-panel task-reminder-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-kicker">PENGINGAT TELEGRAM</span>
+                    <h2>Pengaturan Pengingat Tugas</h2>
+                </div>
+            </div>
+
+            <?php if ($reminderStatus === "saved") : ?>
+                <p class="task-reminder-status" role="status">
+                    Pengaturan pengingat berhasil disimpan.
+                </p>
+            <?php elseif ($reminderStatus === "invalid") : ?>
+                <p class="task-reminder-status task-reminder-error" role="alert">
+                    Interval atau jumlah pengulangan tidak valid.
+                </p>
+            <?php endif; ?>
+
+            <p class="task-reminder-description">
+                Pengaturan ini berlaku untuk semua tugas akunmu yang belum selesai.
+                Pengingat pertama dikirim setelah satu interval sejak pengaturan
+                disimpan, lalu berulang sesuai interval sampai tugas selesai,
+                tenggat lewat, atau mencapai jumlah maksimum. Contoh: setiap 1 menit,
+                maksimal 3 kali. Pastikan akun Telegram sudah terhubung.
+            </p>
+
+            <form action="../process/task_reminder_settings_process.php" method="POST">
+                <input type="hidden" name="csrf_token"
+                    value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, "UTF-8") ?>">
+
+                <div class="task-form-grid task-reminder-grid">
+                    <div class="task-reminder-toggle">
+                        <label class="task-reminder-toggle-label" for="task-reminder-enabled">
+                        <input type="checkbox" id="task-reminder-enabled" name="enabled"
+                            value="1" <?= (int) $reminderSettings["enabled"] === 1 ? "checked" : "" ?>>
+                            <span class="task-reminder-check" aria-hidden="true">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                            <span class="task-reminder-toggle-copy">
+                                <strong>Aktifkan pengingat</strong>
+                                <small>Kirim notifikasi Telegram untuk tugas yang belum selesai.</small>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="task-form-group">
+                        <label for="task-reminder-interval">Ingatkan setiap</label>
+                        <input type="number" id="task-reminder-interval"
+                            name="interval_value" min="1" max="525600"
+                            value="<?= $reminderIntervalValue ?>" required>
+                    </div>
+
+                    <div class="task-form-group">
+                        <label for="task-reminder-unit">Satuan interval</label>
+                        <select id="task-reminder-unit" name="interval_unit" required>
+                            <option value="minutes" <?= $reminderIntervalUnit === "minutes" ? "selected" : "" ?>>
+                                Menit
+                            </option>
+                            <option value="hours" <?= $reminderIntervalUnit === "hours" ? "selected" : "" ?>>
+                                Jam
+                            </option>
+                            <option value="days" <?= $reminderIntervalUnit === "days" ? "selected" : "" ?>>
+                                Hari
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="task-form-group">
+                        <label for="task-reminder-count">Maksimum pengingat per tugas</label>
+                        <input type="number" id="task-reminder-count" name="repeat_count"
+                            min="1" max="30" value="<?= (int) $reminderSettings["repeat_count"] ?>"
+                            required>
+                    </div>
+                </div>
+
+                <button class="task-submit" type="submit">Simpan Pengaturan</button>
+            </form>
+        </section>
 
         <section class="panel task-form-panel">
             <div class="panel-heading">

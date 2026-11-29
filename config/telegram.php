@@ -9,7 +9,7 @@ $botToken = getenv("TELEGRAM_BOT_TOKEN") ?: "";
 $webhookSecret = getenv("TELEGRAM_WEBHOOK_SECRET") ?: "";
 $botUsername = getenv("TELEGRAM_BOT_USERNAME") ?: "";
 
-if ($botToken === "" || $webhookSecret === "") {
+if ($botToken === "" || $webhookSecret === "" || $botUsername === "") {
     $localConfig = __DIR__ . "/telegram.local.php";
 
     if (is_file($localConfig)) {
@@ -37,7 +37,7 @@ if (!defined("TELEGRAM_BOT_TOKEN")) {
 }
 
 if (!defined("TELEGRAM_BOT_USERNAME")) {
-    define("TELEGRAM_BOT_USERNAME", $botUsername ?: "StudyMateReminderBot");
+    define("TELEGRAM_BOT_USERNAME", $botUsername);
 }
 
 if (!defined("TELEGRAM_WEBHOOK_SECRET")) {
