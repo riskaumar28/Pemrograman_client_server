@@ -138,11 +138,17 @@ function telegramAman($value)
         <?php endif; ?>
 
         <div class="telegram-requirement">
-            <strong>Perlu diketahui</strong>
+            <strong>Bot tidak membalas pesan /start?</strong>
             <p>
-                Untuk menerima pesan, webhook StudyMate harus dapat diakses
-                melalui HTTPS publik. Alamat localhost saja tidak dapat menerima
-                pesan dari Telegram.
+                Jika menjalankan StudyMate di XAMPP, buka PowerShell di folder
+                proyek lalu jalankan perintah ini. Biarkan jendela tetap terbuka
+                agar bot dapat menerima pesan dan memeriksa pengingat:
+            </p>
+            <p><code>&amp; "C:\xampp\php\php.exe" telegram\polling.php</code></p>
+            <p>
+                Polling lokal dan webhook adalah dua mode berbeda. Untuk hosting,
+                webhook harus memakai alamat HTTPS publik; localhost tidak dapat
+                menerima update Telegram.
             </p>
             <a href="../cron/README.md" target="_blank" rel="noopener noreferrer">
                 Lihat panduan pengaturan bot

@@ -94,8 +94,9 @@ For local development, use the polling worker instead; it needs no tunnel:
    scheduled reminder task above is only needed if reminders must run while
    Telegram polling is stopped.
 4. On the Telegram page, press
-   **Hubungkan akun Telegram**, open Telegram and press **Start**, then return
-   to the page to confirm the connected status.
+   **Buka @AsistenRemindBot di Telegram** and press **Start** on the bot's
+   link. Use this button so Telegram receives the one-time linking code; typing
+   `/start` manually only opens the bot greeting and does not link the account.
 5. Send `/help` or a text message to the bot. Press **Ctrl+C** in PowerShell
    to stop polling.
 
@@ -103,6 +104,11 @@ The polling worker checks Telegram at regular intervals while it is running.
 Do not run polling at the same time as webhook mode for the same bot. The
 worker detects a registered webhook and stops with an instruction instead of
 silently changing the bot's delivery mode.
+
+The **Kirim tes notifikasi** button only tests outgoing messages. It does not
+confirm that incoming updates such as `/start` are being received. If the bot
+does not reply locally, make sure the polling command above is still running
+and check its PowerShell window for errors.
 
 After linking an account, open `http://localhost/STUDYMATE_NEW/tecnotif.php`
 and press **Kirim tes notifikasi** to verify that the bot can deliver a message.
