@@ -38,7 +38,8 @@ if (TELEGRAM_BOT_TOKEN === ""
     || TELEGRAM_WEBHOOK_SECRET === ""
     || strpos(TELEGRAM_WEBHOOK_SECRET, "REPLACE_WITH_") === 0
     || TELEGRAM_BOT_USERNAME === ""
-    || strpos(TELEGRAM_BOT_USERNAME, "REPLACE_WITH_") === 0) {
+    || strpos(TELEGRAM_BOT_USERNAME, "REPLACE_WITH_") === 0
+    || !preg_match('/^[A-Za-z0-9_]{5,32}$/', ltrim(TELEGRAM_BOT_USERNAME, '@'))) {
     header("Location: ../telegram/index.php?status=config");
     exit;
 }
@@ -88,9 +89,13 @@ $insertError = mysqli_stmt_error($insert);
 mysqli_stmt_close($insert);
 
 if ($inserted && mysqli_commit($koneksi)) {
-    $_SESSION["telegram_link_code"] = $code;
-    $_SESSION["telegram_link_expires_at"] = time() + 600;
-    header("Location: ../telegram/index.php");
+    $botUsername = ltrim(TELEGRAM_BOT_USERNAME, "@");
+    header(
+        "Location: https://t.me/"
+        . rawurlencode($botUsername)
+        . "?start="
+        . rawurlencode($code)
+    );
     exit;
 }
 

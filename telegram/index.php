@@ -50,25 +50,6 @@ $telegramAccount = $result ? mysqli_fetch_assoc($result) : null;
 mysqli_stmt_close($stmt);
 mysqli_close($koneksi);
 
-if ($telegramAccount) {
-    unset($_SESSION["telegram_link_code"]);
-    unset($_SESSION["telegram_link_expires_at"]);
-}
-
-$codeExpired = isset($_SESSION["telegram_link_expires_at"])
-    && $_SESSION["telegram_link_expires_at"] <= time();
-
-if ($codeExpired) {
-    unset($_SESSION["telegram_link_code"]);
-    unset($_SESSION["telegram_link_expires_at"]);
-}
-
-$code = $_SESSION["telegram_link_code"] ?? "";
-$telegramLink = $telegramReady && $code !== ""
-    ? "https://t.me/" . $botUsername . "?start=" . urlencode($code)
-    : "";
-$notice = $_GET["status"] ?? "";
-
 function telegramAman($value)
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, "UTF-8");
@@ -108,13 +89,22 @@ function telegramAman($value)
                 </div>
             </div>
             <ol class="telegram-steps">
-                <li>Buka chat dengan bot yang sama jika belum terbuka.</li>
-                <li>Kirim pesan untuk bertanya atau ketik <code>/help</code>.</li>
+                <li>Gunakan tombol di bawah untuk membuka bot StudyMate.</li>
+                <li>Kirim pesan atau ketik <code>/help</code> untuk melihat bantuan.</li>
                 <li>Di XAMPP, biarkan worker polling Telegram tetap berjalan agar pengingat otomatis diperiksa.</li>
             </ol>
             <a class="telegram-secondary" href="../tecnotif.php">
                 Cek notifikasi Telegram
             </a>
+            <?php if ($telegramReady): ?>
+                <form action="../process/telegram_link_process.php" method="POST">
+                    <input type="hidden" name="csrf_token"
+                           value="<?= telegramAman($csrfToken) ?>">
+                    <button class="telegram-primary" type="submit">
+                        Buka @<?= telegramAman($botUsername) ?> di Telegram
+                    </button>
+                </form>
+            <?php endif; ?>
             <a class="telegram-primary" href="../dashboard.php">Selesai</a>
         <?php elseif (!$telegramReady): ?>
             <div class="telegram-status warning" role="alert">
@@ -125,45 +115,6 @@ function telegramAman($value)
                 </span>
             </div>
             <a class="telegram-secondary" href="../dashboard.php">Kembali ke dashboard</a>
-        <?php elseif ($telegramLink !== ""): ?>
-            <?php if ($codeExpired || $notice === "expired"): ?>
-                <div class="telegram-status warning" role="alert">
-                    Kode taut sudah kedaluwarsa. Buat kode baru untuk melanjutkan.
-                </div>
-            <?php endif; ?>
-            <div class="telegram-status pending" role="status">
-                <span class="status-dot"></span>
-                <div>
-                    <strong>Menunggu kamu menekan Start</strong>
-                    <span>Kode ini hanya berlaku selama 10 menit.</span>
-                </div>
-            </div>
-            <a class="telegram-primary" href="<?= telegramAman($telegramLink) ?>"
-               target="_blank" rel="noopener noreferrer">
-                Buka Telegram dan tekan Start
-            </a>
-            <p class="telegram-hint">
-                Setelah menekan Start, kembali ke halaman ini dan periksa status.
-            </p>
-            <a class="telegram-secondary" href="index.php">Saya sudah menekan Start</a>
-            <form action="../process/telegram_link_process.php" method="POST">
-                <input type="hidden" name="csrf_token"
-                       value="<?= telegramAman($csrfToken) ?>">
-                <button class="telegram-text-button" type="submit">
-                    Buat kode baru
-                </button>
-            </form>
-        <?php elseif ($codeExpired): ?>
-            <div class="telegram-status warning" role="alert">
-                Kode taut sudah kedaluwarsa. Buat kode baru untuk melanjutkan.
-            </div>
-            <form action="../process/telegram_link_process.php" method="POST">
-                <input type="hidden" name="csrf_token"
-                       value="<?= telegramAman($csrfToken) ?>">
-                <button class="telegram-primary" type="submit">
-                    Buat kode penghubung baru
-                </button>
-            </form>
         <?php else: ?>
             <div class="telegram-status ready">
                 <span class="status-dot"></span>
@@ -173,15 +124,15 @@ function telegramAman($value)
                 </div>
             </div>
             <ol class="telegram-steps">
-                <li>Tekan tombol di bawah untuk membuat kode aman.</li>
-                <li>Telegram akan terbuka; tekan tombol <strong>Start</strong>.</li>
-                <li>Kembali ke StudyMate untuk memastikan statusnya terhubung.</li>
+                <li>Tekan tombol di bawah untuk membuka bot yang sudah dikonfigurasi.</li>
+                <li>Di Telegram, tekan tombol <strong>Start</strong>.</li>
+                <li>Bot akan menautkan akun StudyMate secara otomatis.</li>
             </ol>
             <form action="../process/telegram_link_process.php" method="POST">
                 <input type="hidden" name="csrf_token"
                        value="<?= telegramAman($csrfToken) ?>">
                 <button class="telegram-primary" type="submit">
-                    Hubungkan akun Telegram
+                    Buka @<?= telegramAman($botUsername) ?> di Telegram
                 </button>
             </form>
         <?php endif; ?>

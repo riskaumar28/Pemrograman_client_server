@@ -56,11 +56,25 @@ that runs every minute:
 - **Add arguments:** `"C:\xampp\htdocs\STUDYMATE_NEW\cron\send_telegram_reminders.php"`
 - **Start in:** `C:\xampp\htdocs\STUDYMATE_NEW`
 
-Configure `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, and
-`TELEGRAM_WEBHOOK_SECRET` in the Windows environment or
-`config/telegram.local.php`. Set `APP_TIMEZONE` to `Asia/Jakarta` in the Windows
-environment, or rely on the worker's default. Make sure the CLI PHP process can
-read the Telegram and MySQL configuration.
+For local setup, copy `config/telegram.local.example.php` to
+`config/telegram.local.php` and fill in:
+
+- `TELEGRAM_BOT_TOKEN` — the token for your bot from Telegram's BotFather. Keep
+  it private and do not send it in chat.
+- `TELEGRAM_BOT_USERNAME` — the bot username without `@` (currently
+  `AsistenRemindBot`).
+- `TELEGRAM_WEBHOOK_SECRET` — a private random secret used to validate webhook
+  requests.
+
+These same names can be configured as Windows environment variables or
+production service variables. `config/telegram.local.php` is excluded from Git.
+Set `APP_TIMEZONE` to `Asia/Jakarta` in the Windows environment, or rely on the
+worker's default. Make sure the CLI PHP process can read the Telegram and MySQL
+configuration.
+
+On the StudyMate Telegram page, click the button showing the configured bot
+username. It opens that bot directly with a one-time linking code; press
+**Start** in Telegram to link or update your account.
 
 ### Receive bot messages locally
 
