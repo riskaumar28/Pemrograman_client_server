@@ -9,20 +9,39 @@ $botToken = getenv("TELEGRAM_BOT_TOKEN") ?: "";
 $webhookSecret = getenv("TELEGRAM_WEBHOOK_SECRET") ?: "";
 $botUsername = getenv("TELEGRAM_BOT_USERNAME") ?: "";
 
-if ($botToken === "" || $webhookSecret === "" || $botUsername === "") {
-    $localConfig = __DIR__ . "/telegram.local.php";
+$environmentConfig = [$botToken, $botUsername, $webhookSecret];
+$environmentConfigReady = true;
 
-    if (is_file($localConfig)) {
-        require_once $localConfig;
+foreach ($environmentConfig as $value) {
+    if ($value === "" || strpos($value, "REPLACE_WITH_") === 0) {
+        $environmentConfigReady = false;
+        break;
+    }
+}
+
+$localConfig = __DIR__ . "/telegram.local.php";
+
+if (!$environmentConfigReady && is_file($localConfig)) {
+    require_once $localConfig;
+    $botToken = defined("TELEGRAM_BOT_TOKEN") ? TELEGRAM_BOT_TOKEN : "";
+    $webhookSecret = defined("TELEGRAM_WEBHOOK_SECRET")
+        ? TELEGRAM_WEBHOOK_SECRET
+        : "";
+    $botUsername = defined("TELEGRAM_BOT_USERNAME")
+        ? TELEGRAM_BOT_USERNAME
+        : "";
+} else {
+    if (strpos($botToken, "REPLACE_WITH_") === 0) {
+        $botToken = "";
     }
 
-    $botToken = $botToken ?: (defined("TELEGRAM_BOT_TOKEN") ? TELEGRAM_BOT_TOKEN : "");
-    $webhookSecret = $webhookSecret ?: (
-        defined("TELEGRAM_WEBHOOK_SECRET") ? TELEGRAM_WEBHOOK_SECRET : ""
-    );
-    $botUsername = $botUsername ?: (
-        defined("TELEGRAM_BOT_USERNAME") ? TELEGRAM_BOT_USERNAME : ""
-    );
+    if (strpos($botUsername, "REPLACE_WITH_") === 0) {
+        $botUsername = "";
+    }
+
+    if (strpos($webhookSecret, "REPLACE_WITH_") === 0) {
+        $webhookSecret = "";
+    }
 }
 
 if ($botToken === "" || $webhookSecret === "") {

@@ -68,6 +68,9 @@ For local setup, copy `config/telegram.local.example.php` to
 
 These same names can be configured as Windows environment variables or
 production service variables. `config/telegram.local.php` is excluded from Git.
+When any Telegram environment variable is empty or still uses a
+`REPLACE_WITH_...` placeholder, the application falls back to the local config
+file if it exists. Otherwise, set all three environment variables.
 Set `APP_TIMEZONE` to `Asia/Jakarta` in the Windows environment, or rely on the
 worker's default. Make sure the CLI PHP process can read the Telegram and MySQL
 configuration.
