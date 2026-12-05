@@ -80,7 +80,7 @@ function telegramAman($value)
             <div class="telegram-status connected" role="status">
                 <span class="status-dot"></span>
                 <div>
-                    <strong>Telegram sudah terhubung</strong>
+                    <strong>Telegram sudah terhubung dengan akun ini</strong>
                     <span>
                         <?= $telegramAccount["username"]
                             ? "@" . telegramAman($telegramAccount["username"])
@@ -90,7 +90,7 @@ function telegramAman($value)
             </div>
             <ol class="telegram-steps">
                 <li>Gunakan tombol di bawah untuk membuka bot StudyMate.</li>
-                <li>Kirim pesan atau ketik <code>/help</code> untuk melihat bantuan.</li>
+                <li>Kirim <code>/jadwal</code> untuk melihat jadwal hari ini atau ketik <code>/help</code> untuk bantuan.</li>
                 <li>Di XAMPP, biarkan worker polling Telegram tetap berjalan agar pengingat otomatis diperiksa.</li>
             </ol>
             <a class="telegram-secondary" href="../tecnotif.php">
@@ -101,7 +101,7 @@ function telegramAman($value)
                     <input type="hidden" name="csrf_token"
                            value="<?= telegramAman($csrfToken) ?>">
                     <button class="telegram-primary" type="submit">
-                        Buka @<?= telegramAman($botUsername) ?> di Telegram
+                        Tautkan ulang ke akun ini melalui @<?= telegramAman($botUsername) ?>
                     </button>
                 </form>
             <?php endif; ?>
@@ -132,7 +132,7 @@ function telegramAman($value)
                 <input type="hidden" name="csrf_token"
                        value="<?= telegramAman($csrfToken) ?>">
                 <button class="telegram-primary" type="submit">
-                    Buka @<?= telegramAman($botUsername) ?> di Telegram
+                    Hubungkan akun ini melalui @<?= telegramAman($botUsername) ?>
                 </button>
             </form>
         <?php endif; ?>

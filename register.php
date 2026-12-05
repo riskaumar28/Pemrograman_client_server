@@ -1,11 +1,22 @@
-
+<?php
+$pesanError = [
+    "kosong"               => "Semua kolom wajib diisi.",
+    "email_tidak_valid"    => "Format email tidak valid.",
+    "nama_terlalu_panjang" => "Nama maksimal 100 karakter.",
+    "password_pendek"      => "Kata sandi minimal 8 karakter.",
+    "email_terdaftar"      => "Email sudah terdaftar. Silakan masuk.",
+    "gagal"                => "Registrasi gagal. Silakan coba kembali.",
+];
+$kodeError = $_GET["error"] ?? "";
+$tampilError = $pesanError[$kodeError] ?? "";
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar - StudyMate</title>
-    <link rel="stylesheet" href="assets/css/auth.css?v=3">
+    <link rel="stylesheet" href="assets/css/auth.css?v=4">
 </head>
 <body class="register-page">
 
@@ -41,7 +52,13 @@
                 <p>Isi informasi berikut untuk mulai mengatur kegiatan kuliahmu.</p>
             </div>
 
-            <form action="process/register_process.php" method="POST">
+            <?php if ($tampilError !== ""): ?>
+                <p class="register-notice register-notice-error" role="alert">
+                    <?= htmlspecialchars($tampilError, ENT_QUOTES, "UTF-8") ?>
+                </p>
+            <?php endif; ?>
+
+            <form action="process/register_process.php" method="POST" data-prevent-double-submit>
                 <div class="register-field">
                     <label for="nama">Nama Lengkap</label>
                     <input
@@ -80,7 +97,7 @@
                     <small class="register-field-hint">Gunakan minimal 8 karakter.</small>
                 </div>
 
-                <button type="submit">Buat Akun</button>
+                <button type="submit">Daftar Sekarang</button>
             </form>
 
             <p class="auth-link">

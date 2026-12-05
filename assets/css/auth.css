@@ -897,3 +897,22 @@ form button:hover {
         font-size: 26px;
     }
 }
+
+/* ===== Pesan registrasi ===== */
+.register-page .register-notice {
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    border: 1px solid #CFDDC2;
+    border-radius: 11px;
+    background: #E7EDDF;
+    color: #294B38;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.register-page .register-notice-error {
+    border-color: #E8C4BC;
+    background: #FBEDEA;
+    color: #8A3A2E;
+}

@@ -62,7 +62,7 @@ $insert = mysqli_prepare(
     $koneksi,
     "INSERT INTO telegram_link_codes
      (user_id, code_hash, expires_at)
-     VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE))"
+     VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 100 YEAR))"
 );
 
 if (!$delete || !$insert) {

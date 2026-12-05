@@ -13,7 +13,7 @@ if (isset($_SESSION["user_id"])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk - StudyMate</title>
-    <link rel="stylesheet" href="assets/css/auth.css?v=2">
+    <link rel="stylesheet" href="assets/css/auth.css?v=4">
 </head>
 <body class="login-page">
 
@@ -51,7 +51,7 @@ if (isset($_SESSION["user_id"])) {
 
             <?php if (isset($_GET["register"]) && $_GET["register"] === "success"): ?>
                 <p class="login-notice" role="status">
-                    Registrasi berhasil! Silakan masuk.
+                    Akun berhasil dibuat! Silakan masuk.
                 </p>
             <?php endif; ?>
 

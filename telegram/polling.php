@@ -43,6 +43,19 @@ try {
         );
     }
 
+    telegramApiRequest(
+        "setMyCommands",
+        [
+            "commands" => json_encode([
+                ["command" => "start", "description" => "Menghubungkan akun StudyMate"],
+                ["command" => "akun", "description" => "Melihat akun yang terhubung"],
+                ["command" => "jadwal", "description" => "Melihat jadwal kuliah hari ini"],
+                ["command" => "lepaskan", "description" => "Melepaskan tautan akun"],
+                ["command" => "help", "description" => "Melihat bantuan bot"],
+            ], JSON_UNESCAPED_UNICODE)
+        ]
+    );
+
     if (in_array("--check", $argv, true)) {
         fwrite(STDOUT, "Telegram polling siap; tidak ada webhook terdaftar." . PHP_EOL);
     } else {

@@ -67,3 +67,7 @@ yang akan kehilangan data dinamis. File CSS juga tetap terpisah dari PHP.
 Nama `index.php` yang muncul di beberapa folder bukan salinan: masing-masing
 adalah halaman berbeda sesuai foldernya. Aksi pada `process/` juga dipisah
 berdasarkan jenis data agar validasi dan alur penyimpanan tetap jelas.
+
+## Pendaftaran
+
+Pengguna dapat membuat akun langsung dari `register.php` tanpa verifikasi email.
